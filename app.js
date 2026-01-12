@@ -2,11 +2,92 @@ const DICTIONARY_URL = 'https://raw.githubusercontent.com/kateryna-bobrovnyk/obs
 const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
 
 let apiKey = localStorage.getItem('openai_api_key') || '';
+let backgroundWordsCache = [];
 
 // Load saved API key on page load
 window.addEventListener('DOMContentLoaded', () => {
     if (apiKey) {
         document.getElementById('apiKey').value = apiKey;
+    }
+    // Load background words
+    loadBackgroundWords();
+});
+
+async function loadBackgroundWords() {
+    try {
+        const words = await fetchWordList();
+        // Get 20 random words
+        const selectedWords = [];
+        const usedIndices = new Set();
+        
+        while (selectedWords.length < 20 && selectedWords.length < words.length) {
+            const randomIndex = Math.floor(Math.random() * words.length);
+            if (!usedIndices.has(randomIndex)) {
+                usedIndices.add(randomIndex);
+                selectedWords.push(words[randomIndex].trim());
+            }
+        }
+        
+        backgroundWordsCache = selectedWords;
+        displayBackgroundWords(selectedWords);
+    } catch (error) {
+        console.error('Failed to load background words:', error);
+    }
+}
+
+function displayBackgroundWords(words) {
+    const container = document.getElementById('backgroundWords');
+    container.innerHTML = '';
+    
+    words.forEach((word, index) => {
+        const bubble = document.createElement('div');
+        bubble.className = 'comic-bubble';
+        
+        // Random position
+        const randomX = Math.random() * 90; // 0-90%
+        const randomY = Math.random() * 90; // 0-90%
+        
+        // Random rotation
+        const randomRotation = (Math.random() - 0.5) * 30; // -15 to 15 degrees
+        
+        // Random size
+        const sizes = ['small', 'medium', 'large'];
+        const randomSize = sizes[Math.floor(Math.random() * sizes.length)];
+        
+        // Random style
+        const styles = ['style1', 'style2', 'style3', 'style4'];
+        const randomStyle = styles[Math.floor(Math.random() * styles.length)];
+        
+        bubble.classList.add(randomSize, randomStyle);
+        bubble.style.left = `${randomX}%`;
+        bubble.style.top = `${randomY}%`;
+        bubble.style.transform = `rotate(${randomRotation}deg)`;
+        bubble.textContent = word;
+        
+        // Add animation delay
+        bubble.style.animationDelay = `${index * 0.1}s`;
+        
+        container.appendChild(bubble);
+    });
+}
+
+function openSettings() {
+    document.getElementById('settingsModal').style.display = 'flex';
+    // Focus on the input field
+    setTimeout(() => {
+        document.getElementById('apiKey').focus();
+    }, 100);
+}
+
+function closeSettings() {
+    document.getElementById('settingsModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.addEventListener('click', (event) => {
+    const modal = document.getElementById('settingsModal');
+    if (event.target === modal) {
+        closeSettings();
     }
 });
 
@@ -17,6 +98,7 @@ function saveApiKey() {
     if (apiKey) {
         localStorage.setItem('openai_api_key', apiKey);
         showMessage('API key saved successfully!', 'success');
+        closeSettings();
     } else {
         showMessage('Please enter a valid API key', 'error');
     }
@@ -94,6 +176,13 @@ async function generateExampleSentence(word) {
 }
 
 async function getWordOfTheDay() {
+    // Check if API key is set, if not, open settings modal
+    if (!apiKey) {
+        openSettings();
+        showMessage('Please enter your OpenAI API key to continue', 'error');
+        return;
+    }
+
     const loadingDiv = document.getElementById('loading');
     const resultDiv = document.getElementById('result');
     const errorDiv = document.getElementById('error');

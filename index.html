@@ -7,13 +7,17 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <div id="backgroundWords" class="background-words"></div>
+    
     <div class="container">
-        <h1>Word of the Day</h1>
-        
-        <div class="api-key-section">
-            <label for="apiKey">OpenAI API Key:</label>
-            <input type="password" id="apiKey" placeholder="Enter your OpenAI API key">
-            <button onclick="saveApiKey()">Save Key</button>
+        <div class="header">
+            <h1>Word of the Day</h1>
+            <button class="settings-icon" onclick="openSettings()" title="Settings">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 1v6m0 6v6m5.196-14.196l-4.243 4.243m-5.657 5.657L2.804 19.196M23 12h-6m-6 0H1m19.196-5.196l-4.243 4.243M7.757 14.243l-4.243 4.243"></path>
+                </svg>
+            </button>
         </div>
 
         <div class="word-section">
@@ -32,6 +36,24 @@
             </div>
 
             <div id="error" class="error" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="close-btn" onclick="closeSettings()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <label for="apiKey">OpenAI API Key:</label>
+                <input type="password" id="apiKey" placeholder="sk-...">
+                <p class="help-text">Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI Platform</a></p>
+            </div>
+            <div class="modal-footer">
+                <button onclick="saveApiKey()" class="btn-save">Save & Close</button>
+            </div>
         </div>
     </div>
 

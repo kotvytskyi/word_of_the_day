@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word of the Day</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Word of the Day</h1>
+        
+        <div class="api-key-section">
+            <label for="apiKey">OpenAI API Key:</label>
+            <input type="password" id="apiKey" placeholder="Enter your OpenAI API key">
+            <button onclick="saveApiKey()">Save Key</button>
+        </div>
+
+        <div class="word-section">
+            <button onclick="getWordOfTheDay()" class="btn-primary">Get Word of the Day</button>
+            
+            <div id="loading" class="loading" style="display: none;">
+                <p>Loading...</p>
+            </div>
+
+            <div id="result" class="result" style="display: none;">
+                <h2>Word: <span id="word"></span></h2>
+                <div class="example">
+                    <h3>Example Usage:</h3>
+                    <p id="example"></p>
+                </div>
+            </div>
+
+            <div id="error" class="error" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
